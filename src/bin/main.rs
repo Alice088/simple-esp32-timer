@@ -6,23 +6,21 @@
     holding buffers for the duration of a data transfer."
 )]
 #![deny(clippy::large_stack_frames)]
-use core::time;
 
-use embedded_graphics::framebuffer::{Framebuffer, buffer_size};
+use esp_hal::clock::CpuClock;
+
 use embedded_graphics::mono_font::MonoTextStyle;
-use embedded_graphics::mono_font::ascii::{FONT_6X10, FONT_7X13_ITALIC};
+use embedded_graphics::mono_font::ascii::FONT_7X13_ITALIC;
 use embedded_graphics::pixelcolor::BinaryColor;
 use embedded_graphics::text::{Alignment, Text};
 use esp_backtrace as _;
-use esp_hal::clock::CpuClock;
 use esp_hal::delay::Delay;
 use esp_hal::i2c::master as i2c;
-use esp_hal::time::{Duration, Instant};
-use esp_hal::{delay, main};
+use esp_hal::time::Instant;
+use esp_hal::main;
 use esp_println as _;
 esp_bootloader_esp_idf::esp_app_desc!();
 use core::fmt::Write;
-use embedded_graphics as gph;
 use embedded_graphics::prelude::*;
 use heapless::String;
 use ssd1306::rotation::DisplayRotation;
@@ -51,7 +49,6 @@ fn main() -> ! {
 
     let style = MonoTextStyle::new(&FONT_7X13_ITALIC, BinaryColor::On);
 
-    let start = Instant::now();
     let hello = "Hello, World!";
     let mut str: String<32> = String::new();
     let d = Delay::new();
