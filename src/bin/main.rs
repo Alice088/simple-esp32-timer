@@ -10,13 +10,12 @@
 use esp_hal::clock::CpuClock;
 
 use embedded_graphics::mono_font::MonoTextStyle;
-use embedded_graphics::mono_font::ascii::FONT_7X13_ITALIC;
+use embedded_graphics::mono_font::ascii::FONT_7X13;
 use embedded_graphics::pixelcolor::BinaryColor;
 use embedded_graphics::text::{Alignment, Text};
 use esp_backtrace as _;
 use esp_hal::delay::Delay;
 use esp_hal::i2c::master as i2c;
-use esp_hal::time::Instant;
 use esp_hal::main;
 use esp_println as _;
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -45,23 +44,28 @@ fn main() -> ! {
     let mut display = ssd1306::Ssd1306::new(interface, DisplaySize128x64, DisplayRotation::Rotate0)
         .into_buffered_graphics_mode();
 
-    display.init();
+    let _ = display.init();
 
-    let style = MonoTextStyle::new(&FONT_7X13_ITALIC, BinaryColor::On);
+    let style = MonoTextStyle::new(&FONT_7X13, BinaryColor::On);
 
-    let hello = "Hello, World!";
+    let text = "Time is ";
     let mut str: String<32> = String::new();
     let d = Delay::new();
-    let mut tens = 0 as u8;
-    let mut secs = 0 as u8;
+    let mut tens = 255 as u8;
+    let mut secs = 245 as u8;
     loop {
         str.clear();
+
+        if tens == 255 && secs == 255 {
+            tens = 0;
+            secs = 0;
+        }
 
         if secs == 10 {
             tens += 1;
             secs = 0;
         }
-        write!(str, "{} ({}{})", hello, tens, secs).unwrap();
+        write!(str, "{} {}{}s", text, tens, secs).unwrap();
 
         display.clear(BinaryColor::Off).unwrap();
 
@@ -72,13 +76,12 @@ fn main() -> ! {
 
         if tens == 1 && secs == 5 {
             display.clear(BinaryColor::Off).unwrap();
-            let txt =
-                Text::with_alignment("FINISH!", Point::new(64, 32), style, Alignment::Center);
+            let txt = Text::with_alignment("FINISH!", Point::new(64, 32), style, Alignment::Center);
             txt.draw(&mut display).unwrap();
             display.flush().unwrap();
 
             d.delay_millis(1000);
-            display.set_display_on(false).unwrap()
+            display.set_display_on(false).unwrap();
         }
 
         secs += 1;
